@@ -1,13 +1,166 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:student_directory/sevices.dart';
 
-class Studentdirectory extends StatelessWidget {
+class Studentdirectory extends StatefulWidget {
+  @override
+  State<Studentdirectory> createState() => _StudentdirectoryState();
+}
+
+class _StudentdirectoryState extends State<Studentdirectory> {
   TextEditingController student = TextEditingController();
+
   TextEditingController course = TextEditingController();
+
   TextEditingController register = TextEditingController();
+
   final formkey = GlobalKey<FormState>();
-  
+  void showEditBottomSheet(DocumentSnapshot doc) {
+  final data = doc.data() as Map<String, dynamic>;
+
+  student.text = data['name'] ?? '';
+  register.text = data['register'] ?? '';
+  course.text = data['course'] ?? '';
+
+  showModalBottomSheet(
+    context: context,
+    builder: (_) => SingleChildScrollView(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Text(
+              "Edit Student",
+              style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            const SizedBox(height: 16),
+
+            TextField(
+              controller: student,
+              decoration: const InputDecoration(
+                border: OutlineInputBorder(),
+              ),
+            ),
+
+            const SizedBox(height: 12),
+
+            TextField(
+              controller: course,
+              decoration: const InputDecoration(
+                hintText: 'Course',
+                border: OutlineInputBorder(),
+              ),
+            ),
+
+            const SizedBox(height: 12),
+
+            TextField(
+              controller: register,
+              decoration: const InputDecoration(
+                hintText: 'Register',
+                border: OutlineInputBorder(),
+              ),
+            ),
+
+            const SizedBox(height: 16),
+
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton(
+                onPressed: () {
+                  updateStudent(
+                    doc.id,
+                    student.text,
+                    course.text,
+                    register.text,
+                    context,
+                  );
+                  Navigator.pop(context);
+                },
+                child: const Text("Update"),
+              ),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+}
+  // void showEditBottomSheet(DocumentSnapshot doc) {
+  //   // Pre-fill form fields with existing student data
+  //   student.text = doc['name'];
+  //   register.text = doc['register'];
+  //   course.text = doc['course'];
+
+  //   showModalBottomSheet(
+  //     context: context,
+  //     builder:
+  //         (_) => SingleChildScrollView(
+  //           child: Padding(
+  //             padding: EdgeInsets.all(16),
+  //             child: Column(
+  //               mainAxisSize: MainAxisSize.min,
+  //               children: [
+  //                 // Title
+  //                 Text(
+  //                   "Edit Student",
+  //                   style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+  //                 ),
+  //                 SizedBox(height: 16),
+  //                 // Input fields for student information
+  //                 TextField(
+  //                   controller: student,
+  //                   decoration: InputDecoration(
+  //                     hintText: '',
+  //                     border: OutlineInputBorder(),
+  //                   ),
+  //                 ),
+  //                 SizedBox(height: 12),
+  //                 TextField(
+  //                   controller: course,
+  //                   decoration: InputDecoration(
+  //                     hintText: 'course',
+  //                     border: OutlineInputBorder(),
+  //                   ),
+  //                 ),
+  //                 SizedBox(height: 12),
+  //                 TextField(
+  //                   controller: register,
+  //                   decoration: InputDecoration(
+  //                     hintText: 'Register',
+  //                     border: OutlineInputBorder(),
+  //                   ),
+  //                   keyboardType: TextInputType.number,
+  //                 ),
+
+  //                 SizedBox(height: 16),
+  //                 // Update button
+  //                 SizedBox(
+  //                   width: double.infinity,
+  //                   child: ElevatedButton(
+  //                     onPressed:
+  //                         () => updateStudent(
+  //                           doc.id,
+  //                           student.text,
+  //                           course.text,
+  //                           register.text,
+  //                           context,
+  //                         ),
+  //                     child: Text("Update"),
+  //                   ),
+  //                 ),
+  //               ],
+  //             ),
+  //           ),
+  //         ),
+  //   );
+  // }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -30,32 +183,66 @@ class Studentdirectory extends StatelessWidget {
           return ListView.builder(
             itemCount: student.length,
             itemBuilder: (context, index) {
-              return ListTile(
-                trailing: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    IconButton(
-                      onPressed: () {},
-                      icon: Icon(Icons.edit, color: Colors.green),
-                    ),
-                    IconButton(
-                      onPressed: () {
-                        studelete(student[index].id);
-                      },
-                      icon: Icon(Icons.delete, color: Colors.red),
-                    ),
-                  ],
-                ),
-                title: Text(student[index]["name"]),
-                subtitle: Row(
-                  children: [
-                    Text(student[index]["course"]),
-                    SizedBox(width: 5),
-                    Text(student[index]["register"]),
-                  ],
-                ),
-              );
-            },
+  final data =
+      student[index].data() as Map<String, dynamic>;
+
+  return ListTile(
+    trailing: Row(  
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        IconButton(
+          onPressed: () {
+            showEditBottomSheet(student[index]);
+          },
+          icon: const Icon(Icons.edit, color: Colors.green),
+        ),
+        IconButton(
+          onPressed: () {
+            studelete(student[index].id);
+          },
+          icon: const Icon(Icons.delete, color: Colors.red),
+        ),
+      ],
+    ),
+    title: Text(data['name'] ?? ''),
+    subtitle: Row(
+      children: [
+        Text(data['course'] ?? ''),
+        const SizedBox(width: 5),
+        Text(data['register'] ?? ''),
+      ],
+    ),
+  );
+},
+            // itemBuilder: (context, index) {
+            //   return ListTile(
+            //     trailing: Row(
+            //       mainAxisSize: MainAxisSize.min,
+            //       children: [
+            //         IconButton(
+            //           onPressed: () {
+            //             showEditBottomSheet(student[index]);
+            //           },
+            //           icon: Icon(Icons.edit, color: Colors.green),
+            //         ),
+            //         IconButton(
+            //           onPressed: () {
+            //             studelete(student[index].id);
+            //           },
+            //           icon: Icon(Icons.delete, color: Colors.red),
+            //         ),
+            //       ],
+            //     ),
+            //     title: Text(student[index]["name"]),
+            //     subtitle: Row(
+            //       children: [
+            //         Text(student[index]["course"]),
+            //         SizedBox(width: 5),
+            //         Text(student[index]["register"]),
+            //       ],
+            //     ),
+            //   );
+            // },
           );
         },
       ),

@@ -19,16 +19,33 @@ Future<void> savestudent(
       context,
     ).showSnackBar(SnackBar(content: Text("Submit Successfully")));
   } catch (e) {
-     ScaffoldMessenger.of(
+    ScaffoldMessenger.of(
       context,
     ).showSnackBar(SnackBar(content: Text(e.toString())));
-
   }
-} 
+}
 
-Stream<QuerySnapshot> getstudent(){
+Stream<QuerySnapshot> getstudent() {
   return FirebaseFirestore.instance.collection("student datas").snapshots();
 }
-Future<void>studelete(String id)async{
+
+Future<void> studelete(String id) async {
   await FirebaseFirestore.instance.collection("student datas").doc(id).delete();
+}
+
+Future<void> updateStudent(
+  String id,
+  String name,
+  String course,
+  String register,
+  BuildContext context,
+) async  {
+  await FirebaseFirestore.instance.collection("student datas").doc(id).update({
+    'name': name,
+    'course': course,
+    'register': register,
+  });ScaffoldMessenger.of(
+    context,
+    ).showSnackBar(SnackBar(content: Text("student details updated")));
+    Navigator.pop(context);
 }
