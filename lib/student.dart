@@ -17,15 +17,14 @@ class _StudentdirectoryState extends State<Studentdirectory> {
 
   final formkey = GlobalKey<FormState>();
   void showEditBottomSheet(DocumentSnapshot doc) {
-  final data = doc.data() as Map<String, dynamic>;
-
-  student.text = data['name'] ?? '';
-  register.text = data['register'] ?? '';
-  course.text = data['course'] ?? '';
+ 
+  student.text = doc['name'];
+  register.text = doc['register'];
+  course.text = doc['course'] ;
 
   showModalBottomSheet(
     context: context,
-    builder: (_) => SingleChildScrollView(
+    builder: (cotext) => SingleChildScrollView(
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
@@ -91,76 +90,6 @@ class _StudentdirectoryState extends State<Studentdirectory> {
     ),
   );
 }
-  // void showEditBottomSheet(DocumentSnapshot doc) {
-  //   // Pre-fill form fields with existing student data
-  //   student.text = doc['name'];
-  //   register.text = doc['register'];
-  //   course.text = doc['course'];
-
-  //   showModalBottomSheet(
-  //     context: context,
-  //     builder:
-  //         (_) => SingleChildScrollView(
-  //           child: Padding(
-  //             padding: EdgeInsets.all(16),
-  //             child: Column(
-  //               mainAxisSize: MainAxisSize.min,
-  //               children: [
-  //                 // Title
-  //                 Text(
-  //                   "Edit Student",
-  //                   style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-  //                 ),
-  //                 SizedBox(height: 16),
-  //                 // Input fields for student information
-  //                 TextField(
-  //                   controller: student,
-  //                   decoration: InputDecoration(
-  //                     hintText: '',
-  //                     border: OutlineInputBorder(),
-  //                   ),
-  //                 ),
-  //                 SizedBox(height: 12),
-  //                 TextField(
-  //                   controller: course,
-  //                   decoration: InputDecoration(
-  //                     hintText: 'course',
-  //                     border: OutlineInputBorder(),
-  //                   ),
-  //                 ),
-  //                 SizedBox(height: 12),
-  //                 TextField(
-  //                   controller: register,
-  //                   decoration: InputDecoration(
-  //                     hintText: 'Register',
-  //                     border: OutlineInputBorder(),
-  //                   ),
-  //                   keyboardType: TextInputType.number,
-  //                 ),
-
-  //                 SizedBox(height: 16),
-  //                 // Update button
-  //                 SizedBox(
-  //                   width: double.infinity,
-  //                   child: ElevatedButton(
-  //                     onPressed:
-  //                         () => updateStudent(
-  //                           doc.id,
-  //                           student.text,
-  //                           course.text,
-  //                           register.text,
-  //                           context,
-  //                         ),
-  //                     child: Text("Update"),
-  //                   ),
-  //                 ),
-  //               ],
-  //             ),
-  //           ),
-  //         ),
-  //   );
-  // }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -183,8 +112,7 @@ class _StudentdirectoryState extends State<Studentdirectory> {
           return ListView.builder(
             itemCount: student.length,
             itemBuilder: (context, index) {
-  final data =
-      student[index].data() as Map<String, dynamic>;
+
 
   return ListTile(
     trailing: Row(  
@@ -204,12 +132,12 @@ class _StudentdirectoryState extends State<Studentdirectory> {
         ),
       ],
     ),
-    title: Text(data['name'] ?? ''),
+    title: Text(student[index]['name']),
     subtitle: Row(
       children: [
-        Text(data['course'] ?? ''),
+        Text(student[index]['course']),
         const SizedBox(width: 5),
-        Text(data['register'] ?? ''),
+        Text(student[index]['register']),
       ],
     ),
   );
